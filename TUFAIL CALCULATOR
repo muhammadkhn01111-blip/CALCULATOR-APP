@@ -1,0 +1,203 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>INSANE Calculator</title>
+    <style>
+        body {
+            background: #0d0d0d;
+            font-family: Arial;
+            text-align: center;
+            color: white;
+        }
+
+        .calculator {
+            width: 300px;
+            margin: 30px auto;
+            padding: 15px;
+            background: #1e1e1e;
+            border-radius: 12px;
+        }
+
+        #display {
+            width: 270px;
+            height: 50px;
+            font-size: 24px;
+            text-align: right;
+            margin-bottom: 10px;
+            padding: 5px;
+            background: black;
+            color: lime;
+            border: none;
+        }
+
+        button {
+            width: 65px;
+            height: 50px;
+            margin: 3px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .num { background: #333; }
+        .op { background: orange; }
+        .equal { background: green; }
+        .clear { background: red; }
+        .func { background: purple; }
+        .mem { background: teal; }
+
+        #history {
+            margin-top: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+            font-size: 13px;
+            background: black;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>💀 INSANE Calculator</h2>
+
+<div class="calculator">
+    <input type="text" id="display" disabled>
+
+    <!-- Memory -->
+    <br>
+    <button class="mem" onclick="memoryAdd()">M+</button>
+    <button class="mem" onclick="memorySub()">M-</button>
+    <button class="mem" onclick="memoryRecall()">MR</button>
+    <button class="mem" onclick="memoryClear()">MC</button>
+
+    <br>
+
+    <!-- Functions -->
+    <button class="func" onclick="sqrt()">√</button>
+    <button class="func" onclick="power()">x²</button>
+    <button class="func" onclick="percent()">%</button>
+    <button class="clear" onclick="clearAll()">C</button>
+
+    <br>
+
+    <button class="num" onclick="press('7')">7</button>
+    <button class="num" onclick="press('8')">8</button>
+    <button class="num" onclick="press('9')">9</button>
+    <button class="op" onclick="setOp('/')">/</button>
+
+    <br>
+
+    <button class="num" onclick="press('4')">4</button>
+    <button class="num" onclick="press('5')">5</button>
+    <button class="num" onclick="press('6')">6</button>
+    <button class="op" onclick="setOp('*')">*</button>
+
+    <br>
+
+    <button class="num" onclick="press('1')">1</button>
+    <button class="num" onclick="press('2')">2</button>
+    <button class="num" onclick="press('3')">3</button>
+    <button class="op" onclick="setOp('-')">-</button>
+
+    <br>
+
+    <button class="num" onclick="press('0')">0</button>
+    <button class="num" onclick="press('.')">.</button>
+    <button class="equal" style="width:135px;" onclick="calculate()">=</button>
+    <button class="op" onclick="setOp('+')">+</button>
+
+    <div id="history"></div>
+</div>
+
+<script>
+let num1 = "", num2 = "", operator = "";
+let memory = 0;
+
+function update(val) {
+    document.getElementById("display").value = val;
+}
+
+function press(v) {
+    if (operator === "") {
+        num1 += v;
+        update(num1);
+    } else {
+        num2 += v;
+        update(num2);
+    }
+}
+
+function setOp(op) {
+    if (num1 !== "") operator = op;
+}
+
+function calculate() {
+    let a = Number(num1), b = Number(num2), result;
+
+    if (operator === "+") result = a + b;
+    else if (operator === "-") result = a - b;
+    else if (operator === "*") result = a * b;
+    else if (operator === "/") result = (b === 0) ? "Error" : a / b;
+
+    update(result);
+    addHistory(a + " " + operator + " " + b + " = " + result);
+
+    num1 = result.toString();
+    num2 = "";
+    operator = "";
+}
+
+function clearAll() {
+    num1 = num2 = operator = "";
+    update("");
+}
+
+function sqrt() {
+    let val = Number(num1);
+    let r = Math.sqrt(val);
+    update(r);
+    addHistory("√" + val + " = " + r);
+    num1 = r.toString();
+}
+
+function power() {
+    let val = Number(num1);
+    let r = val * val;
+    update(r);
+    addHistory(val + "² = " + r);
+    num1 = r.toString();
+}
+
+function percent() {
+    let val = Number(num1);
+    let r = val / 100;
+    update(r);
+    addHistory(val + "% = " + r);
+    num1 = r.toString();
+}
+
+/* MEMORY */
+function memoryAdd() { memory += Number(num1); }
+function memorySub() { memory -= Number(num1); }
+function memoryRecall() { update(memory); num1 = memory.toString(); }
+function memoryClear() { memory = 0; }
+
+/* HISTORY */
+function addHistory(text) {
+    document.getElementById("history").innerHTML += text + "<br>";
+}
+
+/* KEYBOARD */
+document.addEventListener("keydown", function(e) {
+    if (!isNaN(e.key) || e.key === ".") press(e.key);
+    else if (["+", "-", "*", "/"].includes(e.key)) setOp(e.key);
+    else if (e.key === "Enter") calculate();
+    else if (e.key === "Escape") clearAll();
+});
+</script>
+
+</body>
+</html>
+```
